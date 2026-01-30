@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raven - Biolink Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Auth Modal Styles */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-container {
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            position: relative;
+        }
+
+        .auth-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .auth-close:hover {
+            color: #fff;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h2 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+
+        .auth-header p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auth-tab:hover {
+            border-color: #444;
+        }
+
+        .auth-tab.active {
+            background: #8b5cf6;
+            border-color: #8b5cf6;
+            color: #fff;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: #8b5cf6;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .auth-btn:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+        }
+
+        .auth-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .auth-error.show {
+            display: block;
+        }
+
+        .btn-login {
+            background: #8b5cf6;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-login:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p>Loading System...</p>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo" onclick="switchPage('home')">
+            <i class="fa-solid fa-crow"></i> raven
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="switchPage('home')" class="nav-item active">Home</a></li>
+            <li><a href="#" onclick="switchPage('features')" class="nav-item">Features</a></li>
+            <li><a href="#" onclick="switchPage('reviews')" class="nav-item">Reviews</a></li>
+            <li><a href="#" onclick="switchPage('faq')" class="nav-item">FAQ</a></li>
+        </ul>
+        <div class="nav-buttons">
+            <button class="btn-login" onclick="openAuthModal()">
+                <i class="fas fa-user"></i> Sign In
+            </button>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+
+        <section id="home" class="page-section active-section">
+            <header class="hero">
+                <div class="hero-text">
+                    <div class="badge">
+                        <span class="dot" style="background:#0f0"></span> Active Users: 1000+
+                    </div>
+                    <h1>Create Your <br>Bio Link.</h1>
+                    <p>Gather all your social media links in one place. Customizable profile page, video backgrounds
+                        and much more.</p>
+
+                    <div class="stats">
+                        <div class="stat-item">
+                            <h3>10K+</h3><span>USERS</span>
+                        </div>
+                        <div class="stat-item">
+                            <h3>99.9%</h3><span>UPTIME</span>
+                        </div>
+                        <div class="stat-item">
+                            <h3>∞</h3><span>LINKS</span>
+                        </div>
+                    </div>
+
+                    <div class="cta-buttons">
+                        <button onclick="openAuthModal()" class="btn-primary"><i class="fa-solid fa-rocket"></i> Get
+                            Started</button>
+                        <button class="btn-secondary"><i class="fa-solid fa-play"></i> Watch Demo</button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="circle-bg"></div>
+                    <i class="fa-solid fa-crow main-icon"></i>
+                </div>
+            </header>
+        </section>
+
+        <section id="features" class="page-section hidden-section">
+            <div class="container">
+                <h1 class="page-title">Features</h1>
+                <p class="page-desc">Why Raven Biolink?</p>
+                <div class="grid-2">
+                    <div class="feature-row">
+                        <i class="fa-solid fa-palette feature-icon"></i>
+                        <div>
+                            <h3>Full Customization</h3>
+                            <p>Personalize your profile with video backgrounds, gradients, custom themes and animations.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <i class="fa-solid fa-link feature-icon"></i>
+                        <div>
+                            <h3>Unlimited Links</h3>
+                            <p>Add, edit and sort as many links as you want. Social media, websites, projects...</p>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <i class="fa-solid fa-chart-line feature-icon"></i>
+                        <div>
+                            <h3>Analytics</h3>
+                            <p>Track visitor count, click rates and more.</p>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <i class="fa-solid fa-bolt feature-icon"></i>
+                        <div>
+                            <h3>Fast & Secure</h3>
+                            <p>Secure experience with high-performance servers and SSL encryption.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reviews" class="page-section hidden-section">
+            <div class="container">
+                <h1 class="page-title">User Reviews</h1>
+                <div class="grid-3">
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Amazing platform! Created my profile in minutes."</p>
+                        <div class="user">- xDarkLordx</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"The video background feature is awesome. Looks so professional."</p>
+                        <div class="user">- SarahJ</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <p>"Has everything even though it's free. Definitely recommend."</p>
+                        <div class="user">- ProGamer99</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="page-section hidden-section">
+            <div class="container">
+                <h1 class="page-title">Frequently Asked Questions</h1>
+                <div class="faq-item">
+                    <h3>How do I create an account?</h3>
+                    <p>Click the "Sign In" button and fill out the registration form. No email verification needed!</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Is it free?</h3>
+                    <p>Yes! All basic features are completely free.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Can I upload video backgrounds?</h3>
+                    <p>Yes, you can upload videos up to 50MB in MP4 or WebM format.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>What will my profile URL look like?</h3>
+                    <p>You'll have a custom URL like raven.best/@username</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-container">
+            <button class="auth-close" onclick="closeAuthModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="auth-header">
+                <h2>Welcome!</h2>
+                <p>Create and share your biolink profile</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Sign Up</button>
+            </div>
+
+            <div class="auth-error" id="authError"></div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username or Email</label>
+                    <input type="text" id="loginUsername" placeholder="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="auth-btn">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="registerUsername" placeholder="username" required
+                        pattern="[a-zA-Z0-9_]{3,20}">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="registerEmail" placeholder="example@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" placeholder="At least 6 characters" required
+                        minlength="6">
+                </div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+
+        // Check if already logged in
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                }, 500);
+            }, 1000);
+
+            // If token exists, redirect to dashboard
+            const token = localStorage.getItem('token');
+            if (token) {
+                window.location.href = '/dashboard';
+            }
+        });
+
+        // Page Switcher
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active-section');
+                section.classList.add('hidden-section');
+            });
+
+            const selected = document.getElementById(pageId);
+            selected.classList.remove('hidden-section');
+            selected.classList.add('active-section');
+            selected.style.animation = 'none';
+            selected.offsetHeight;
+            selected.style.animation = 'fadeIn 0.5s forwards';
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+        }
+
+        // Auth Modal Functions
+        function openAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+            hideAuthError();
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:last-child').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+            hideAuthError();
+        }
+
+        function showAuthError(message) {
+            const errorEl = document.getElementById('authError');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function hideAuthError() {
+            document.getElementById('authError').classList.remove('show');
+        }
+
+        // Handle Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    window.location.href = '/dashboard';
+                } else {
+                    showAuthError(data.message);
+                }
+            } catch (error) {
+                showAuthError('Connection error. Please try again.');
+            }
+        }
+
+        // Handle Register
+        async function handleRegister(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    window.location.href = '/dashboard';
+                } else {
+                    showAuthError(data.message);
+                }
+            } catch (error) {
+                showAuthError('Connection error. Please try again.');
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('authModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                closeAuthModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

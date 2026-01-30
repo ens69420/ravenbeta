@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Raven</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fa-solid fa-crow"></i>
+                <span>raven</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="overview">
+                <i class="fas fa-home"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#" class="nav-item" data-page="links">
+                <i class="fas fa-link"></i>
+                <span>Links</span>
+            </a>
+            <a href="#" class="nav-item" data-page="appearance">
+                <i class="fas fa-palette"></i>
+                <span>Appearance</span>
+            </a>
+            <a href="#" class="nav-item" data-page="embeds">
+                <i class="fas fa-code"></i>
+                <span>Embeds</span>
+            </a>
+            <a href="#" class="nav-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="nav-item" data-page="premium">
+                <i class="fas fa-crown"></i>
+                <span>Premium</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/admin" class="nav-item admin-link" id="adminLink" style="display: none;">
+                <i class="fas fa-shield-alt"></i>
+                <span>Admin Panel</span>
+            </a>
+            <a href="#" class="nav-item" id="previewBtn">
+                <i class="fas fa-eye"></i>
+                <span>Preview</span>
+            </a>
+            <a href="#" class="nav-item logout" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1 id="pageTitle">Overview</h1>
+            </div>
+            <div class="header-right">
+                <div class="profile-link">
+                    <span>raven.best/@</span>
+                    <span id="usernameDisplay">username</span>
+                    <button class="copy-btn" id="copyLinkBtn" title="Copy Link">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                <div class="uid-display">
+                    UID: <span id="uidDisplay">0</span>
+                </div>
+                <div class="user-menu">
+                    <img src="/uploads/default-avatar.png" alt="Avatar" class="avatar" id="userAvatar">
+                    <span id="displayName">User</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="pages-container">
+            <!-- Overview Page -->
+            <section id="overviewPage" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                        <div class="stat-info">
+                            <h3 id="totalViews">0</h3>
+                            <p>Total Views</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-link"></i></div>
+                        <div class="stat-info">
+                            <h3 id="totalLinks">0</h3>
+                            <p>Active Links</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-mouse-pointer"></i></div>
+                        <div class="stat-info">
+                            <h3 id="totalClicks">0</h3>
+                            <p>Clicks</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="actions-grid">
+                        <button class="action-card" onclick="switchPage('links')">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Link</span>
+                        </button>
+                        <button class="action-card" onclick="switchPage('appearance')">
+                            <i class="fas fa-image"></i>
+                            <span>Customize</span>
+                        </button>
+                        <button class="action-card" onclick="switchPage('embeds')">
+                            <i class="fab fa-spotify"></i>
+                            <span>Add Spotify</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Links Page -->
+            <section id="linksPage" class="page">
+                <div class="page-header">
+                    <h2>Manage Links</h2>
+                    <button class="btn-primary" id="addLinkBtn">
+                        <i class="fas fa-plus"></i> New Link
+                    </button>
+                </div>
+
+                <div class="links-container" id="linksContainer"></div>
+
+                <!-- Link Modal -->
+                <div class="modal" id="linkModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="linkModalTitle">Add New Link</h3>
+                            <button class="close-btn" onclick="closeLinkModal()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <form id="linkForm">
+                            <input type="hidden" id="linkId">
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="linkTitle" placeholder="My Website" required>
+                            </div>
+                            <div class="form-group">
+                                <label>URL</label>
+                                <input type="url" id="linkUrl" placeholder="https://example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Icon Type</label>
+                                <div class="icon-type-selector">
+                                    <button type="button" class="icon-type-btn active" data-type="fontawesome">Font
+                                        Awesome</button>
+                                    <button type="button" class="icon-type-btn" data-type="custom">Custom Image</button>
+                                </div>
+                            </div>
+                            <div class="form-group" id="fontawesomeIconGroup">
+                                <label>Icon (Font Awesome)</label>
+                                <div class="icon-selector">
+                                    <input type="text" id="linkIcon" placeholder="fas fa-globe">
+                                    <div class="icon-preview"><i id="iconPreview" class="fas fa-link"></i></div>
+                                </div>
+                                <div class="icon-suggestions">
+                                    <button type="button" onclick="setIcon('fab fa-instagram')"><i
+                                            class="fab fa-instagram"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-twitter')"><i
+                                            class="fab fa-twitter"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-discord')"><i
+                                            class="fab fa-discord"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-youtube')"><i
+                                            class="fab fa-youtube"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-tiktok')"><i
+                                            class="fab fa-tiktok"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-spotify')"><i
+                                            class="fab fa-spotify"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-github')"><i
+                                            class="fab fa-github"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-steam')"><i
+                                            class="fab fa-steam"></i></button>
+                                    <button type="button" onclick="setIcon('fab fa-twitch')"><i
+                                            class="fab fa-twitch"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-globe')"><i
+                                            class="fas fa-globe"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-envelope')"><i
+                                            class="fas fa-envelope"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-shopping-cart')"><i
+                                            class="fas fa-shopping-cart"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-gamepad')"><i
+                                            class="fas fa-gamepad"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-music')"><i
+                                            class="fas fa-music"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-heart')"><i
+                                            class="fas fa-heart"></i></button>
+                                    <button type="button" onclick="setIcon('fas fa-star')"><i
+                                            class="fas fa-star"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-group hidden" id="customIconGroup">
+                                <label>Custom Icon URL</label>
+                                <input type="url" id="customIconUrl" placeholder="https://example.com/icon.png">
+                                <small>Use a square image (PNG, JPG, GIF) for best results</small>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="linkConfirmation">
+                                    <span>Show confirmation before redirect</span>
+                                </label>
+                            </div>
+                            <div class="modal-actions">
+                                <button type="button" class="btn-secondary" onclick="closeLinkModal()">Cancel</button>
+                                <button type="submit" class="btn-primary">Save</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appearance Page -->
+            <section id="appearancePage" class="page">
+                <div class="page-header">
+                    <h2>🎨 Ultimate Customization</h2>
+                </div>
+
+                <div class="appearance-sections">
+                    <!-- Layout -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-th-large"></i> Layout</h3>
+                        <div class="layout-selector">
+                            <button class="layout-btn active" data-layout="vertical" onclick="selectLayout('vertical')">
+                                <div class="layout-preview vertical-preview">
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                </div>
+                                <span>Vertical</span>
+                            </button>
+                            <button class="layout-btn" data-layout="horizontal" onclick="selectLayout('horizontal')">
+                                <div class="layout-preview horizontal-preview">
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                </div>
+                                <span>Horizontal</span>
+                            </button>
+                            <button class="layout-btn" data-layout="grid" onclick="selectLayout('grid')">
+                                <div class="layout-preview grid-preview">
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                    <div class="lp-item"></div>
+                                </div>
+                                <span>Grid</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Style -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-square"></i> Card Style</h3>
+                        <div class="card-style-selector">
+                            <button class="card-style active" data-style="default" onclick="selectCardStyle('default')">
+                                <div class="style-preview default"></div>
+                                <span>Default</span>
+                            </button>
+                            <button class="card-style" data-style="square" onclick="selectCardStyle('square')">
+                                <div class="style-preview square"></div>
+                                <span>Square</span>
+                            </button>
+                            <button class="card-style" data-style="rectangle" onclick="selectCardStyle('rectangle')">
+                                <div class="style-preview rectangle"></div>
+                                <span>Wide</span>
+                            </button>
+                            <button class="card-style" data-style="transparent"
+                                onclick="selectCardStyle('transparent')">
+                                <div class="style-preview transparent"></div>
+                                <span>Glass</span>
+                            </button>
+                            <button class="card-style" data-style="neon" onclick="selectCardStyle('neon')">
+                                <div class="style-preview neon"></div>
+                                <span>Neon</span>
+                            </button>
+                            <button class="card-style" data-style="minimal" onclick="selectCardStyle('minimal')">
+                                <div class="style-preview minimal"></div>
+                                <span>Minimal</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Enter Screen -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-door-open"></i> Enter Screen</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Emoji</label>
+                                <input type="text" id="enterEmoji" value="🦅" maxlength="4">
+                            </div>
+                            <div class="form-group">
+                                <label>Text</label>
+                                <input type="text" id="enterText" value="Click to Enter" maxlength="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Font</label>
+                                <select id="enterFont">
+                                    <option value="Inter">Inter</option>
+                                    <option value="Poppins">Poppins</option>
+                                    <option value="Roboto">Roboto</option>
+                                    <option value="Montserrat">Montserrat</option>
+                                    <option value="Orbitron">Orbitron</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Screen Style</label>
+                            <div class="effect-selector">
+                                <button class="effect-btn active" data-enterstyle="default"
+                                    onclick="selectEnterStyle('default')">Solid</button>
+                                <button class="effect-btn" data-enterstyle="transparent"
+                                    onclick="selectEnterStyle('transparent')">Transparent</button>
+                                <button class="effect-btn" data-enterstyle="spotlight"
+                                    onclick="selectEnterStyle('spotlight')">Spotlight</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="showLoading" checked>
+                                <span>Show loading/enter screen</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="showFooter" checked>
+                                <span>Show "Made by Raven"</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Cursor Effects (VIP) -->
+                    <div class="appearance-card vip-feature">
+                        <h3><i class="fas fa-mouse-pointer"></i> Cursor Effects <span class="vip-badge">VIP</span></h3>
+                        <div class="effect-selector">
+                            <button class="effect-btn active" data-cursor="none"
+                                onclick="selectCursor('none')">None</button>
+                            <button class="effect-btn" data-cursor="dot" onclick="selectCursor('dot')">Dot</button>
+                            <button class="effect-btn" data-cursor="ring" onclick="selectCursor('ring')">Ring</button>
+                            <button class="effect-btn" data-cursor="glow" onclick="selectCursor('glow')">Glow</button>
+                            <button class="effect-btn" data-cursor="trail"
+                                onclick="selectCursor('trail')">Trail</button>
+                        </div>
+                        <small>VIP feature - Custom cursor follows mouse movement</small>
+                    </div>
+
+                    <!-- Profile Effects -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-magic"></i> Profile Effects</h3>
+                        <div class="effect-selector">
+                            <button class="effect-btn active" data-effect="none"
+                                onclick="selectEffect('none')">None</button>
+                            <button class="effect-btn" data-effect="particles"
+                                onclick="selectEffect('particles')">Particles</button>
+                            <button class="effect-btn" data-effect="snow" onclick="selectEffect('snow')">Snow</button>
+                            <button class="effect-btn" data-effect="stars"
+                                onclick="selectEffect('stars')">Stars</button>
+                            <button class="effect-btn" data-effect="rain" onclick="selectEffect('rain')">Rain</button>
+                        </div>
+                    </div>
+
+                    <!-- Background -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-image"></i> Background</h3>
+                        <div class="bg-type-selector">
+                            <button class="bg-type active" data-type="gradient">Gradient</button>
+                            <button class="bg-type" data-type="image">Image</button>
+                            <button class="bg-type" data-type="video">Video</button>
+                        </div>
+
+                        <div class="bg-options" id="gradientOptions">
+                            <div class="gradient-presets">
+                                <button class="gradient-preset active"
+                                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #667eea 0%, #764ba2 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #f093fb 0%, #f5576c 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #fa709a 0%, #fee140 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #ff0844 0%, #ffb199 100%)')"></button>
+                                <button class="gradient-preset"
+                                    style="background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%)"
+                                    onclick="selectGradient('linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%)')"></button>
+                            </div>
+                        </div>
+
+                        <div class="bg-options hidden" id="uploadOptions">
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click or drag to upload</p>
+                                <span class="upload-hint">Max 50MB - MP4, WebM, JPG, PNG, GIF</span>
+                                <input type="file" id="bgFileInput" accept="image/*,video/*" hidden>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Color -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-paintbrush"></i> Theme Color</h3>
+                        <div class="color-picker-container">
+                            <input type="color" id="themeColor" value="#8b5cf6">
+                            <span id="themeColorValue">#8b5cf6</span>
+                        </div>
+                    </div>
+
+                    <!-- Custom Cursor -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-mouse-pointer"></i> Custom Cursor</h3>
+                        <div class="form-group">
+                            <input type="url" id="customCursor" placeholder="https://example.com/cursor.png">
+                            <small>Use a 32x32 PNG for best results (leave empty for default)</small>
+                        </div>
+                    </div>
+
+                    <!-- Footer Toggle -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-eye-slash"></i> Visibility</h3>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="showFooter" checked>
+                                <span>Show "Made by Raven" footer</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary save-appearance" id="saveAppearanceBtn">
+                    <i class="fas fa-save"></i> Save All Changes
+                </button>
+            </section>
+
+            <!-- Embeds Page -->
+            <section id="embedsPage" class="page">
+                <div class="page-header">
+                    <h2>🎵 Music & Embeds</h2>
+                </div>
+
+                <div class="appearance-sections">
+                    <!-- Spotify Embed -->
+                    <div class="appearance-card">
+                        <h3><i class="fab fa-spotify" style="color: #1DB954;"></i> Spotify Playlist</h3>
+                        <div class="form-group">
+                            <label>Spotify Playlist/Album URL</label>
+                            <input type="url" id="spotifyPlaylist" placeholder="https://open.spotify.com/playlist/...">
+                            <small>Paste your Spotify playlist, album, or track URL</small>
+                        </div>
+                        <div class="spotify-preview" id="spotifyPreview" style="margin-top: 15px; display: none;">
+                            <iframe id="spotifyIframe" style="border-radius: 12px;" width="100%" height="152"
+                                frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="previewSpotify()"
+                            style="margin-top: 10px;">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                    </div>
+
+                    <!-- Audio Upload -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-headphones"></i> Custom Audio</h3>
+                        <div class="upload-area" id="musicUploadArea">
+                            <i class="fas fa-music"></i>
+                            <p>Upload audio file</p>
+                            <span class="upload-hint">MP3, WAV, OGG - Max 10MB</span>
+                            <input type="file" id="musicFileInput" accept="audio/*" hidden>
+                        </div>
+                        <div class="current-music" id="currentMusic" style="margin-top: 15px; display: none;">
+                            <audio id="audioPreview" hidden></audio>
+                            <div class="custom-audio-player">
+                                <div class="player-info">
+                                    <div class="music-icon">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                    <div class="track-info">
+                                        <h4>Custom Audio</h4>
+                                        <p id="audioFileName">Uploaded Track</p>
+                                    </div>
+                                </div>
+                                <div class="player-controls">
+                                    <button class="control-btn play-btn" id="customPlayBtn">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                    <div class="progress-container" id="progressContainer">
+                                        <div class="progress-bar" id="progressBar"></div>
+                                    </div>
+                                    <div class="time-display" id="timeDisplay">0:00</div>
+                                    <div class="volume-container">
+                                        <i class="fas fa-volume-up control-btn"></i>
+                                        <input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1"
+                                            id="volumeSlider">
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="removeMusic()" class="btn-danger" style="margin-top: 15px; width: 100%;">
+                                <i class="fas fa-trash"></i> Remove Audio
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Music Settings -->
+                    <div class="appearance-card">
+                        <h3><i class="fas fa-cog"></i> Audio Settings</h3>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="musicAutoplay" checked>
+                                <span>Autoplay music on page load</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary save-appearance" id="saveEmbedsBtn">
+                    <i class="fas fa-save"></i> Save Embed Settings
+                </button>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="settingsPage" class="page">
+                <div class="page-header">
+                    <h2>Account Settings</h2>
+                </div>
+
+                <div class="settings-sections">
+                    <!-- Profile Settings -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-user"></i> Profile Information</h3>
+                        <form id="profileForm">
+                            <div class="avatar-upload">
+                                <img src="/uploads/default-avatar.png" alt="Avatar" id="settingsAvatar">
+                                <button type="button" class="change-avatar-btn" id="changeAvatarBtn">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                                <input type="file" id="avatarInput" accept="image/*" hidden>
+                            </div>
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="settingsUsername" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Display Name</label>
+                                <input type="text" id="settingsDisplayName" placeholder="Your display name">
+                            </div>
+                            <div class="form-group">
+                                <label>Bio</label>
+                                <textarea id="settingsBio" placeholder="Tell about yourself..." rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Discord ID (for Lanyard RPC)</label>
+                                <input type="text" id="settingsDiscordId" placeholder="123456789012345678">
+                                <small>Enter your Discord ID to show your activity. Join <a
+                                        href="https://discord.gg/lanyard" target="_blank">Lanyard</a> server
+                                    first.</small>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Profile
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="settings-card">
+                        <h3><i class="fas fa-share-alt"></i> Social Media</h3>
+                        <form id="socialForm">
+                            <div class="social-inputs">
+                                <div class="social-input-group"><i class="fab fa-discord"></i><input type="url"
+                                        id="socialDiscord" placeholder="Discord"></div>
+                                <div class="social-input-group"><i class="fab fa-instagram"></i><input type="url"
+                                        id="socialInstagram" placeholder="Instagram"></div>
+                                <div class="social-input-group"><i class="fab fa-twitter"></i><input type="url"
+                                        id="socialTwitter" placeholder="Twitter/X"></div>
+                                <div class="social-input-group"><i class="fab fa-spotify"></i><input type="url"
+                                        id="socialSpotify" placeholder="Spotify"></div>
+                                <div class="social-input-group"><i class="fab fa-steam"></i><input type="url"
+                                        id="socialSteam" placeholder="Steam"></div>
+                                <div class="social-input-group"><i class="fab fa-snapchat"></i><input type="url"
+                                        id="socialSnapchat" placeholder="Snapchat"></div>
+                                <div class="social-input-group"><i class="fab fa-youtube"></i><input type="url"
+                                        id="socialYoutube" placeholder="YouTube"></div>
+                                <div class="social-input-group"><i class="fab fa-tiktok"></i><input type="url"
+                                        id="socialTiktok" placeholder="TikTok"></div>
+                                <div class="social-input-group"><i class="fab fa-twitch"></i><input type="url"
+                                        id="socialTwitch" placeholder="Twitch"></div>
+                                <div class="social-input-group"><i class="fab fa-github"></i><input type="url"
+                                        id="socialGithub" placeholder="GitHub"></div>
+                                <div class="social-input-group"><i class="fab fa-linkedin"></i><input type="url"
+                                        id="socialLinkedin" placeholder="LinkedIn"></div>
+                                <div class="social-input-group"><i class="fab fa-telegram"></i><input type="url"
+                                        id="socialTelegram" placeholder="Telegram"></div>
+                                <div class="social-input-group"><i class="fab fa-pinterest"></i><input type="url"
+                                        id="socialPinterest" placeholder="Pinterest"></div>
+                                <div class="social-input-group"><i class="fab fa-reddit"></i><input type="url"
+                                        id="socialReddit" placeholder="Reddit"></div>
+                                <div class="social-input-group"><i class="fas fa-k"></i><input type="url"
+                                        id="socialKick" placeholder="Kick"></div>
+                            </div>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Social Links
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Premium Page -->
+            <section id="premiumPage" class="page">
+                <div class="page-header">
+                    <h2><i class="fas fa-crown" style="color: gold;"></i> Premium</h2>
+                </div>
+
+                <div class="premium-status" id="premiumStatus"></div>
+
+                <div class="premium-plans">
+                    <div class="plan-card" onclick="selectPlan('monthly')">
+                        <div class="plan-badge">Monthly</div>
+                        <div class="plan-price">$3<span>/month</span></div>
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> All customization options</li>
+                            <li><i class="fas fa-check"></i> Background music</li>
+                            <li><i class="fas fa-check"></i> Spotify embeds</li>
+                            <li><i class="fas fa-check"></i> Premium badge</li>
+                            <li><i class="fas fa-check"></i> Hide footer</li>
+                        </ul>
+                        <button class="btn-primary">Select Monthly</button>
+                    </div>
+                    <div class="plan-card featured" onclick="selectPlan('yearly')">
+                        <div class="plan-badge">Yearly</div>
+                        <div class="plan-save">Save 30%!</div>
+                        <div class="plan-price">$25<span>/year</span></div>
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check"></i> All monthly features</li>
+                            <li><i class="fas fa-check"></i> Video backgrounds</li>
+                            <li><i class="fas fa-check"></i> Custom cursors</li>
+                            <li><i class="fas fa-check"></i> Profile effects</li>
+                            <li><i class="fas fa-check"></i> Priority support</li>
+                        </ul>
+                        <button class="btn-primary">Select Yearly</button>
+                    </div>
+                </div>
+
+                <!-- Payment Modal -->
+                <div class="modal" id="paymentModal">
+                    <div class="modal-content" style="max-width: 500px;">
+                        <div class="modal-header">
+                            <h3>Complete Purchase</h3>
+                            <button class="close-btn" onclick="closePaymentModal()"><i
+                                    class="fas fa-times"></i></button>
+                        </div>
+                        <form id="paymentForm">
+                            <div class="form-group">
+                                <label>Selected Plan</label>
+                                <div class="selected-plan" id="selectedPlanDisplay">Monthly - $3/month</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Promo Code</label>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" id="promoCode" placeholder="Enter promo code">
+                                    <button type="button" class="btn-secondary" onclick="validatePromo()">Apply</button>
+                                </div>
+                                <div id="promoResult" style="margin-top: 8px; font-size: 0.85rem;"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Card Number</label>
+                                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"
+                                    required>
+                            </div>
+                            <div style="display: flex; gap: 15px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label>Expiry Date</label>
+                                    <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label>CVC</label>
+                                    <input type="text" id="cardCvc" placeholder="123" maxlength="4" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Billing Address</label>
+                                <input type="text" id="billingAddress" placeholder="123 Main St, City, Country"
+                                    required>
+                            </div>
+                            <div class="total-display">
+                                <span>Total:</span>
+                                <span id="totalAmount">$3.00</span>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: 100%;">
+                                <i class="fas fa-lock"></i> Complete Purchase (Demo)
+                            </button>
+                            <p style="text-align: center; font-size: 0.75rem; color: #666; margin-top: 10px;">
+                                This is a demo. No actual payment will be processed.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

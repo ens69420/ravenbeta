@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Loading... - Raven</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Montserrat:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --theme-color: #8b5cf6;
+            --bg-color: #0a0a0a;
+            --card-bg: rgba(20, 20, 20, 0.9);
+            --text-primary: #fff;
+            --text-secondary: #aaa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Anti-Inspect Protection */
+        body.protected {
+            -webkit-touch-callout: none;
+        }
+
+        /* Custom Cursors */
+        body.cursor-none {
+            cursor: none;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease, width 0.2s, height 0.2s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-follower.dot {
+            background: var(--theme-color);
+            width: 12px;
+            height: 12px;
+        }
+
+        .cursor-follower.ring {
+            border: 2px solid var(--theme-color);
+            width: 40px;
+            height: 40px;
+            background: transparent;
+        }
+
+        .cursor-follower.glow {
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, var(--theme-color), transparent 70%);
+            filter: blur(5px);
+        }
+
+        .cursor-follower.trail {
+            background: var(--theme-color);
+            width: 8px;
+            height: 8px;
+            opacity: 0.6;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-screen.transparent {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .loading-screen.spotlight {
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.95) 30%);
+        }
+
+        .loading-emoji {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Background */
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+
+        .background.gradient {
+            background: var(--bg-gradient);
+        }
+
+        .background img,
+        .background video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .background-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Profile Effects - Animated */
+        .effects-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--theme-color);
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: floatParticle 15s ease-in-out infinite;
+        }
+
+        @keyframes floatParticle {
+
+            0%,
+            100% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0.7;
+            }
+
+            25% {
+                transform: translateY(-100px) translateX(50px) rotate(90deg);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: translateY(-50px) translateX(-30px) rotate(180deg);
+                opacity: 0.8;
+            }
+
+            75% {
+                transform: translateY(-150px) translateX(20px) rotate(270deg);
+                opacity: 0.4;
+            }
+        }
+
+        .snowflake {
+            position: absolute;
+            color: #fff;
+            opacity: 0.9;
+            animation: snowfall linear infinite;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+            }
+
+            25% {
+                transform: translateY(25vh) rotate(90deg) translateX(20px);
+            }
+
+            50% {
+                transform: translateY(50vh) rotate(180deg) translateX(-20px);
+            }
+
+            75% {
+                transform: translateY(75vh) rotate(270deg) translateX(10px);
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(0);
+            }
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #fff, 0 0 10px var(--theme-color);
+            animation: twinkle ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.3);
+                box-shadow: 0 0 10px #fff, 0 0 20px var(--theme-color);
+            }
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(transparent, rgba(150, 200, 255, 0.6));
+            animation: rainfall linear infinite;
+        }
+
+        @keyframes rainfall {
+            0% {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh);
+                opacity: 0.3;
+            }
+        }
+
+        /* Main Container */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Layouts */
+        .profile-wrapper.vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .profile-wrapper.horizontal {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .profile-wrapper.horizontal .profile-card {
+            width: 300px;
+            flex-shrink: 0;
+        }
+
+        .profile-wrapper.horizontal .links-section {
+            flex: 1;
+        }
+
+        .profile-wrapper.grid {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .profile-wrapper.grid .links-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        /* Card Styles */
+        .profile-card.square {
+            border-radius: 8px;
+        }
+
+        .profile-card.rectangle {
+            border-radius: 12px;
+            padding: 24px 40px;
+        }
+
+        .profile-card.transparent {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-card.neon {
+            border: 2px solid var(--theme-color);
+            box-shadow: 0 0 20px var(--theme-color), 0 0 40px rgba(139, 92, 246, 0.3), inset 0 0 20px rgba(139, 92, 246, 0.1);
+            animation: neonPulse 2s ease-in-out infinite;
+        }
+
+        .profile-card.minimal {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: none;
+        }
+
+        @keyframes neonPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px var(--theme-color), 0 0 40px rgba(139, 92, 246, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 30px var(--theme-color), 0 0 60px rgba(139, 92, 246, 0.5);
+            }
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--theme-color);
+            margin-bottom: 16px;
+            animation: avatarFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .display-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .username {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        /* Animated Typewriter Bio */
+        .bio {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            min-height: 1.5em;
+            overflow: hidden;
+        }
+
+        .bio.typing {
+            border-right: 2px solid var(--theme-color);
+            animation: blink 0.7s step-end infinite;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        /* Badges */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: badgeShine 3s ease-in-out infinite;
+        }
+
+        @keyframes badgeShine {
+
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+
+            50% {
+                filter: brightness(1.2);
+            }
+        }
+
+        /* Social Icons */
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-icon:hover {
+            background: var(--theme-color);
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        /* Discord RPC */
+        .discord-rpc {
+            background: rgba(88, 101, 242, 0.2);
+            border: 1px solid rgba(88, 101, 242, 0.5);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .discord-rpc img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+        }
+
+        .discord-rpc-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .discord-rpc-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .discord-rpc-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Links Section */
+        .links-section {
+            width: 100%;
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .link-item:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: var(--theme-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .link-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--theme-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .link-icon img {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .link-title {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .link-arrow {
+            color: var(--text-secondary);
+            transition: transform 0.3s;
+        }
+
+        .link-item:hover .link-arrow {
+            transform: translateX(5px);
+        }
+
+        /* Spotify Embed */
+        .spotify-embed {
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Audio Player */
+        .audio-player {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .audio-player button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--theme-color);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .audio-player button:hover {
+            transform: scale(1.1);
+        }
+
+        .audio-player .visualizer {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+            height: 24px;
+        }
+
+        .visualizer-bar {
+            width: 4px;
+            background: var(--theme-color);
+            border-radius: 2px;
+            animation: visualize 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes visualize {
+            from {
+                height: 5px;
+            }
+
+            to {
+                height: 24px;
+            }
+        }
+
+        .visualizer-bar:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .visualizer-bar:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .visualizer-bar:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .visualizer-bar:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .visualizer-bar:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .audio-player.paused .visualizer-bar {
+            animation: none;
+            height: 5px;
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            opacity: 0.5;
+            z-index: 500;
+        }
+
+        .footer a {
+            color: var(--theme-color);
+            text-decoration: none;
+        }
+
+        .footer.has-player {
+            bottom: 80px;
+        }
+
+        /* Confirmation Modal */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .confirm-modal.active {
+            display: flex;
+        }
+
+        .confirm-content {
+            background: #111;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .confirm-content h3 {
+            margin-bottom: 12px;
+        }
+
+        .confirm-content p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            word-break: break-all;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .confirm-buttons button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-confirm {
+            background: var(--theme-color);
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-wrapper.horizontal {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .profile-wrapper.horizontal .profile-card {
+                width: 100%;
+            }
+
+            .profile-wrapper.grid .links-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .audio-player {
+                width: calc(100% - 40px);
+                border-radius: 16px;
+            }
+
+            .main-container {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="protected">
+    <!-- Cursor Effects -->
+    <div class="cursor-follower" id="cursorFollower" style="display: none;"></div>
+    <div class="cursor-follower trail" id="cursorTrail1" style="display: none;"></div>
+    <div class="cursor-follower trail" id="cursorTrail2" style="display: none;"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-emoji" id="loadingEmoji">🦅</div>
+        <div class="loading-text" id="loadingText">Click to Enter</div>
+    </div>
+
+    <!-- Background -->
+    <div class="background" id="background">
+        <div class="background-overlay"></div>
+    </div>
+
+    <!-- Effects Container -->
+    <div class="effects-container" id="effectsContainer"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <div class="profile-wrapper vertical" id="profileWrapper">
+            <div class="profile-card" id="profileCard">
+                <img src="/uploads/default-avatar.png" alt="Avatar" class="avatar" id="avatar">
+                <h1 class="display-name" id="displayName">Loading...</h1>
+                <p class="username" id="username">@username</p>
+                <p class="bio" id="bio"></p>
+                <div class="badges" id="badges"></div>
+                <div class="social-icons" id="socialIcons"></div>
+                <div class="discord-rpc" id="discordRpc" style="display: none;"></div>
+            </div>
+
+            <div class="spotify-embed" id="spotifyEmbed" style="display: none;">
+                <iframe id="spotifyIframe" width="100%" height="152" frameborder="0" allowtransparency="true"
+                    allow="encrypted-media" style="border-radius: 12px;"></iframe>
+            </div>
+
+            <div class="links-section" id="linksSection"></div>
+        </div>
+    </div>
+
+    <!-- Custom Audio Player -->
+    <div class="custom-audio-player-wrapper" id="audioPlayerWrapper" style="display: none;">
+        <div class="custom-audio-player glass">
+            <div class="music-icon-small">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="track-info-small">
+                <span id="trackName">Custom Audio</span>
+                <span class="time-small" id="timeDisplay">0:00 / 0:00</span>
+            </div>
+            <div class="player-controls-small">
+                <button onclick="toggleAudio()" id="playBtn">
+                    <i class="fas fa-play"></i>
+                </button>
+                <div class="volume-container-small">
+                    <input type="range" class="volume-slider-small" min="0" max="1" step="0.1" value="0.5"
+                        id="volumeSlider">
+                </div>
+            </div>
+            <audio id="bgAudio"></audio>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer" id="footer">
+        Made with <a href="/">Raven</a>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <h3>External Link</h3>
+            <p id="confirmUrl"></p>
+            <div class="confirm-buttons">
+                <button class="btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmRedirect()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let profileData = null;
+        let pendingUrl = null;
+        let bioLines = [];
+        let currentBioIndex = 0;
+
+        const path = window.location.pathname;
+        const username = path.startsWith('/@') ? path.slice(2) : path.slice(1);
+
+        // Advanced Anti-Inspect Protection
+        (function () {
+            // Disable right-click
+            document.addEventListener('contextmenu', e => e.preventDefault());
+
+            // Disable shortcuts
+            document.addEventListener('keydown', e => {
+                if (e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                    (e.ctrlKey && e.key === 'u') ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'J')) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // Debugger loop
+            setInterval(() => {
+                const start = Date.now();
+                debugger;
+                const end = Date.now();
+                if (end - start > 100) {
+                    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#f00;font-size:2rem;font-family:monospace;">🚫 DEBUGGING DETECTED</div>';
+                }
+            }, 1000);
+
+            // Detect DevTools size
+            let devtools = false;
+            const threshold = 160;
+            setInterval(() => {
+                if (window.outerWidth - window.innerWidth > threshold ||
+                    window.outerHeight - window.innerHeight > threshold) {
+                    if (!devtools) {
+                        devtools = true;
+                        document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;font-size:2rem;">🚫 Access Denied</div>';
+                    }
+                }
+            }, 500);
+        })();
+
+        // Load profile
+        async function loadProfile() {
+            try {
+                const response = await fetch(`${API_URL}/user/profile/${username}`);
+                const data = await response.json();
+
+                if (!data.success) {
+                    document.getElementById('displayName').textContent = 'User not found';
+                    return;
+                }
+
+                profileData = data.user;
+                renderProfile();
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        function renderProfile() {
+            const user = profileData;
+
+            document.title = `${user.display_name || user.username} - Raven`;
+            document.documentElement.style.setProperty('--theme-color', user.theme_color || '#8b5cf6');
+
+            // Cursor Effects (VIP feature)
+            if (user.cursor_effect && user.cursor_effect !== 'none' && user.is_premium) {
+                setupCursorEffect(user.cursor_effect);
+            }
+
+            // Loading screen style
+            if (user.show_loading === false) {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            } else {
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.querySelector('.loading-emoji').textContent = user.enter_emoji || '🦅';
+                loadingScreen.querySelector('.loading-text').textContent = user.enter_text || 'Click to Enter';
+                loadingScreen.querySelector('.loading-text').style.fontFamily = `'${user.enter_font || 'Inter'}', sans-serif`;
+
+                // Loading screen style
+                if (user.enter_style === 'transparent') {
+                    loadingScreen.classList.add('transparent');
+                } else if (user.enter_style === 'spotlight') {
+                    loadingScreen.classList.add('spotlight');
+                    loadingScreen.addEventListener('mousemove', (e) => {
+                        loadingScreen.style.setProperty('--mouse-x', e.clientX + 'px');
+                        loadingScreen.style.setProperty('--mouse-y', e.clientY + 'px');
+                    });
+                }
+            }
+
+            // Background
+            const bgEl = document.getElementById('background');
+            if (user.background_type === 'gradient') {
+                bgEl.classList.add('gradient');
+                bgEl.style.background = user.background_value;
+            } else if (user.background_type === 'image') {
+                bgEl.innerHTML = `<img src="${user.background_value}" alt="bg"><div class="background-overlay"></div>`;
+            } else if (user.background_type === 'video') {
+                bgEl.innerHTML = `<video autoplay muted loop playsinline><source src="${user.background_value}"></video><div class="background-overlay"></div>`;
+            }
+
+            // Layout
+            const wrapper = document.getElementById('profileWrapper');
+            wrapper.className = `profile-wrapper ${user.layout || 'vertical'}`;
+
+            // Card style
+            const card = document.getElementById('profileCard');
+            card.className = `profile-card ${user.card_style || 'default'}`;
+
+            // Profile info
+            document.getElementById('avatar').src = user.avatar;
+            document.getElementById('displayName').textContent = user.display_name || user.username;
+            document.getElementById('username').textContent = `@${user.username}`;
+
+            // Animated Bio
+            if (user.bio) {
+                bioLines = user.bio.split('\n').filter(line => line.trim());
+                if (bioLines.length > 0) {
+                    animateBio();
+                }
+            }
+
+            // Badges
+            if (user.badges && user.badges.length > 0) {
+                document.getElementById('badges').innerHTML = user.badges.map(badge => `
+                    <span class="badge" style="background: ${badge.color}20; color: ${badge.color}; border: 1px solid ${badge.color}50;">
+                        <i class="${badge.icon}"></i> ${badge.name}
+                    </span>
+                `).join('');
+            }
+
+            // Social links
+            if (user.social_links && user.social_links.length > 0) {
+                const iconMap = {
+                    discord: 'fab fa-discord',
+                    instagram: 'fab fa-instagram',
+                    twitter: 'fab fa-twitter',
+                    spotify: 'fab fa-spotify',
+                    steam: 'fab fa-steam',
+                    youtube: 'fab fa-youtube',
+                    tiktok: 'fab fa-tiktok',
+                    twitch: 'fab fa-twitch',
+                    github: 'fab fa-github',
+                    linkedin: 'fab fa-linkedin',
+                    telegram: 'fab fa-telegram',
+                    snapchat: 'fab fa-snapchat',
+                    pinterest: 'fab fa-pinterest',
+                    reddit: 'fab fa-reddit',
+                    kick: 'fas fa-k'
+                };
+
+                document.getElementById('socialIcons').innerHTML = user.social_links.map(link => `
+                    <a href="${link.url}" target="_blank" class="social-icon" title="${link.platform}">
+                        <i class="${iconMap[link.platform] || 'fas fa-link'}"></i>
+                    </a>
+                `).join('');
+            }
+
+            // Links
+            const linksSection = document.getElementById('linksSection');
+            if (user.links && user.links.length > 0) {
+                const linksHtml = user.links.map(link => `
+                    <div class="link-item" onclick="${link.show_confirmation ? `openConfirmModal('${link.url}')` : `window.open('${link.url}', '_blank')`}">
+                        <div class="link-icon">
+                            ${link.custom_icon_url
+                        ? `<img src="${link.custom_icon_url}" alt="icon">`
+                        : `<i class="${link.icon}"></i>`
+                    }
+                        </div>
+                        <span class="link-title">${link.title}</span>
+                        <i class="fas fa-chevron-right link-arrow"></i>
+                    </div>
+                `).join('');
+
+                if (user.layout === 'grid') {
+                    linksSection.innerHTML = `<div class="links-grid">${linksHtml}</div>`;
+                } else {
+                    linksSection.innerHTML = linksHtml;
+                }
+            }
+
+            // Spotify embed
+            if (user.spotify_playlist) {
+                const match = user.spotify_playlist.match(/spotify\.com\/(playlist|album|track)\/([a-zA-Z0-9]+)/);
+                if (match) {
+                    document.getElementById('spotifyIframe').src = `https://open.spotify.com/embed/${match[1]}/${match[2]}?theme=0`;
+                    document.getElementById('spotifyEmbed').style.display = 'block';
+                }
+            }
+
+            // Audio player
+            if (user.music_url) {
+                document.getElementById('audioPlayer').style.display = 'flex';
+                document.getElementById('bgAudio').src = user.music_url;
+                document.getElementById('footer').classList.add('has-player');
+
+                if (user.music_autoplay !== false) {
+                    document.getElementById('loadingScreen').addEventListener('click', () => {
+                        setTimeout(() => {
+                            const audio = document.getElementById('bgAudio');
+                            audio.play().catch(() => { });
+                            document.getElementById('audioPlayer').classList.remove('paused');
+                            document.getElementById('playIcon').className = 'fas fa-pause';
+                        }, 100);
+                    }, { once: true });
+                }
+            }
+
+            // Footer
+            if (user.show_footer === false) {
+                document.getElementById('footer').style.display = 'none';
+            }
+
+            // Profile effects
+            if (user.profile_effect && user.profile_effect !== 'none') {
+                createEffects(user.profile_effect);
+            }
+
+            // Discord RPC
+            if (user.discord_id) {
+                loadDiscordRPC(user.discord_id);
+            }
+
+            // Footer visibility
+            if (user.show_footer === false) {
+                document.getElementById('footer').style.display = 'none';
+            }
+        }
+
+        // Animated Bio - Typewriter effect with line cycling
+        function animateBio() {
+            const bioEl = document.getElementById('bio');
+            const line = bioLines[currentBioIndex];
+            let charIndex = 0;
+
+            bioEl.classList.add('typing');
+            bioEl.textContent = '';
+
+            function typeChar() {
+                if (charIndex < line.length) {
+                    bioEl.textContent += line[charIndex];
+                    charIndex++;
+                    setTimeout(typeChar, 50);
+                } else {
+                    // Wait, then erase and show next line
+                    setTimeout(() => {
+                        eraseText();
+                    }, 3000);
+                }
+            }
+
+            function eraseText() {
+                if (bioEl.textContent.length > 0) {
+                    bioEl.textContent = bioEl.textContent.slice(0, -1);
+                    setTimeout(eraseText, 30);
+                } else {
+                    // Move to next line
+                    currentBioIndex = (currentBioIndex + 1) % bioLines.length;
+                    setTimeout(animateBio, 500);
+                }
+            }
+
+            typeChar();
+        }
+
+        // Cursor Effects
+        function setupCursorEffect(effect) {
+            document.body.classList.add('cursor-none');
+            const cursor = document.getElementById('cursorFollower');
+            cursor.style.display = 'block';
+            cursor.className = `cursor-follower ${effect}`;
+
+            // Trail effect
+            if (effect === 'trail') {
+                document.getElementById('cursorTrail1').style.display = 'block';
+                document.getElementById('cursorTrail2').style.display = 'block';
+            }
+
+            let mouseX = 0, mouseY = 0;
+            let trail1X = 0, trail1Y = 0;
+            let trail2X = 0, trail2Y = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function updateCursor() {
+                cursor.style.left = mouseX + 'px';
+                cursor.style.top = mouseY + 'px';
+
+                if (effect === 'trail') {
+                    trail1X += (mouseX - trail1X) * 0.2;
+                    trail1Y += (mouseY - trail1Y) * 0.2;
+                    trail2X += (trail1X - trail2X) * 0.2;
+                    trail2Y += (trail1Y - trail2Y) * 0.2;
+
+                    document.getElementById('cursorTrail1').style.left = trail1X + 'px';
+                    document.getElementById('cursorTrail1').style.top = trail1Y + 'px';
+                    document.getElementById('cursorTrail2').style.left = trail2X + 'px';
+                    document.getElementById('cursorTrail2').style.top = trail2Y + 'px';
+                }
+
+                requestAnimationFrame(updateCursor);
+            }
+            updateCursor();
+        }
+
+        // Create effects
+        function createEffects(effect) {
+            const container = document.getElementById('effectsContainer');
+
+            if (effect === 'particles') {
+                for (let i = 0; i < 40; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.width = Math.random() * 12 + 4 + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDuration = Math.random() * 10 + 10 + 's';
+                    particle.style.animationDelay = Math.random() * 5 + 's';
+                    container.appendChild(particle);
+                }
+            } else if (effect === 'snow') {
+                for (let i = 0; i < 60; i++) {
+                    const snow = document.createElement('div');
+                    snow.className = 'snowflake';
+                    snow.textContent = ['❄', '❅', '❆'][Math.floor(Math.random() * 3)];
+                    snow.style.left = Math.random() * 100 + '%';
+                    snow.style.animationDuration = Math.random() * 5 + 6 + 's';
+                    snow.style.animationDelay = Math.random() * 5 + 's';
+                    snow.style.fontSize = Math.random() * 12 + 8 + 'px';
+                    container.appendChild(snow);
+                }
+            } else if (effect === 'stars') {
+                for (let i = 0; i < 120; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.width = Math.random() * 4 + 1 + 'px';
+                    star.style.height = star.style.width;
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDuration = Math.random() * 3 + 1 + 's';
+                    star.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(star);
+                }
+            } else if (effect === 'rain') {
+                for (let i = 0; i < 80; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'raindrop';
+                    drop.style.left = Math.random() * 100 + '%';
+                    drop.style.height = Math.random() * 20 + 15 + 'px';
+                    drop.style.animationDuration = Math.random() * 0.4 + 0.3 + 's';
+                    drop.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(drop);
+                }
+            }
+        }
+
+        // Discord RPC
+        async function loadDiscordRPC(discordId) {
+            try {
+                const response = await fetch(`https://api.lanyard.rest/v1/users/${discordId}`);
+                const data = await response.json();
+
+                if (data.success && data.data.activities && data.data.activities.length > 0) {
+                    const activity = data.data.activities.find(a => a.type === 0) || data.data.activities[0];
+                    const rpcEl = document.getElementById('discordRpc');
+
+                    let imageUrl = '/uploads/default-avatar.png';
+                    if (activity.assets && activity.assets.large_image) {
+                        if (activity.assets.large_image.startsWith('mp:')) {
+                            imageUrl = `https://media.discordapp.net/${activity.assets.large_image.replace('mp:', '')}`;
+                        } else {
+                            imageUrl = `https://cdn.discordapp.com/app-assets/${activity.application_id}/${activity.assets.large_image}.png`;
+                        }
+                    }
+
+                    rpcEl.innerHTML = `
+                        <img src="${imageUrl}" alt="Activity">
+                        <div class="discord-rpc-info">
+                            <div class="discord-rpc-title">${activity.name}</div>
+                            <div class="discord-rpc-details">${activity.details || ''}</div>
+                            <div class="discord-rpc-details">${activity.state || ''}</div>
+                        </div>
+                    `;
+                    rpcEl.style.display = 'flex';
+                }
+            } catch (error) {
+                console.log('Discord RPC not available');
+            }
+        }
+
+        // Audio controls
+        function toggleAudio() {
+            const audio = document.getElementById('bgAudio');
+            const player = document.getElementById('audioPlayer');
+            const icon = document.getElementById('playIcon');
+
+            if (audio.paused) {
+                audio.play();
+                player.classList.remove('paused');
+                icon.className = 'fas fa-pause';
+            } else {
+                audio.pause();
+                player.classList.add('paused');
+                icon.className = 'fas fa-play';
+            }
+        }
+
+        // Confirmation modal
+        function openConfirmModal(url) {
+            pendingUrl = url;
+            document.getElementById('confirmUrl').textContent = url;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            pendingUrl = null;
+        }
+
+        function confirmRedirect() {
+            if (pendingUrl) {
+                window.open(pendingUrl, '_blank');
+                closeConfirmModal();
+            }
+        }
+
+        // Loading screen click
+        document.getElementById('loadingScreen').addEventListener('click', function () {
+            this.classList.add('hidden');
+        });
+
+        loadProfile();
+    </script>
+</body>
+
+</html>

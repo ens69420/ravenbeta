@@ -1,0 +1,11 @@
+# DO NOT EDIT THIS SECTION IF USING NODE.JS SELECTOR
+# The Node.js Selector in cPanel will automatically overwrite/manage this section
+# Just ensure 'app.js' is selected as the Startup File
+
+# Optional: Redirect non-existent files to app
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ http://127.0.0.1:%{ENV:PORT}/$1 [P,L]
+</IfModule>
